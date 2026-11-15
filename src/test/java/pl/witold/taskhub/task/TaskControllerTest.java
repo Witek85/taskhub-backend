@@ -23,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.*;
 import org.mockito.ArgumentCaptor;
+import pl.witold.taskhub.user.dto.UserSummaryResponse;
 
 @WebMvcTest(TaskController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -48,7 +49,22 @@ class TaskControllerTest {
                 TaskStatus.NEW,
                 LocalDateTime.of(2026, 9, 29, 20, 0),
                 LocalDateTime.of(2026, 9, 29, 20, 0),
-                List.of()
+                List.of(),
+
+                // tenantId
+                1L,
+
+                // createdBy
+                new UserSummaryResponse(1L, "admin"),
+
+                // assignedTo
+                new UserSummaryResponse(2L, "user1"),
+
+                // canEdit
+                true,
+
+                // canDelete
+                true
         );
 
         when(taskService.getById(1L))
