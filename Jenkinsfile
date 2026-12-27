@@ -65,9 +65,6 @@ pipeline {
         }
 
         stage('Deploy Backend') {
-            when {
-                expression { false }
-            }
             steps {
                 sshagent(credentials: ['taskhub-vps-ssh']) {
                     sh '''
@@ -89,9 +86,6 @@ pipeline {
         }
 
         stage('Smoke Test') {
-            when {
-                expression { false }
-            }
             steps {
                 sh '''
                     for i in $(seq 1 20); do
