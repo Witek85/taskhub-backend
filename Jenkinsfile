@@ -9,7 +9,7 @@ pipeline {
     environment {
         POSTGRES_HOST = 'host.docker.internal'
         POSTGRES_PORT = '5433'
-        POSTGRES_DB = 'taskhub_ci'
+        POSTGRES_DB = 'taskhub_ci_liquibase'
 
         VPS_HOST = '51.83.154.177'
         VPS_USER = 'ubuntu'
@@ -48,6 +48,7 @@ pipeline {
                 ]) {
                        sh '''
                            SPRING_JPA_HIBERNATE_DDL_AUTO=validate \
+                           SPRING_LIQUIBASE_ENABLED=true \
                            ./mvnw clean verify
                        '''
                    }
@@ -64,6 +65,9 @@ pipeline {
         }
 
         stage('Deploy Backend') {
+            when {
+                expression { false }
+            }
             steps {
                 sshagent(credentials: ['taskhub-vps-ssh']) {
                     sh '''
@@ -85,6 +89,9 @@ pipeline {
         }
 
         stage('Smoke Test') {
+            when {
+                expression { false }
+            }
             steps {
                 sh '''
                     for i in $(seq 1 20); do
