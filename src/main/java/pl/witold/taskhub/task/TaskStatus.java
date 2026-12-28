@@ -3,7 +3,8 @@ package pl.witold.taskhub.task;
 public enum TaskStatus {
     NEW("New"),
     IN_PROGRESS("In Progress"),
-    READY("Ready");
+    DONE("Done"),
+    CANCELED("Canceled");
 
     private final String label;
 

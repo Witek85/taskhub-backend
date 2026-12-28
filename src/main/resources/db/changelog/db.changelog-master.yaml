@@ -8,3 +8,6 @@ databaseChangeLog:
             relativeToChangelogFile: true
             splitStatements: true
             stripComments: true
+  - include:
+      file: changes/002-task-status.yaml
+      relativeToChangelogFile: true

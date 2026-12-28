@@ -1,0 +1,23 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 002-task-status
+      author: witold
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE tasks
+              DROP CONSTRAINT tasks_status_check;
+
+              UPDATE tasks
+              SET status = 'DONE'
+              WHERE status = 'READY';
+
+              ALTER TABLE tasks
+              ADD CONSTRAINT tasks_status_check
+              CHECK (status IN (
+                'NEW',
+                'IN_PROGRESS',
+                'DONE',
+                'CANCELED'
+              ));
