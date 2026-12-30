@@ -8,6 +8,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.witold.taskhub.user.User;
 import pl.witold.taskhub.user.UserRepository;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -17,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.jwt.secret=test-secret-key-for-taskhub-tests-12345678901234567890"
 })
 @AutoConfigureMockMvc
+@Transactional
 class TokenRevocationTest {
 
     @Autowired
@@ -28,13 +34,47 @@ class TokenRevocationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private User createTestUser() {
+        String suffix = UUID.randomUUID().toString();
+        String username = "test_user_" + suffix;
+
+        Long tenantId = jdbcTemplate.queryForObject("""
+            INSERT INTO tenants (code, name)
+            VALUES (?, ?)
+            RETURNING id
+            """,
+                Long.class,
+                "TEST_" + suffix,
+                "Test tenant"
+        );
+
+        jdbcTemplate.update("""
+            INSERT INTO users
+                (username, password_hash, role, enabled, tenant_id)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+                username,
+                passwordEncoder.encode("test-password"),
+                "USER",
+                true,
+                tenantId
+        );
+
+        return userRepository.findByUsername(username)
+                .orElseThrow();
+    }
+
     @Test
     void revokedTokenShouldNotAllowFurtherAccess() throws Exception {
 
         // given
-        User user = userRepository
-                .findByUsername("admin")
-                .orElseThrow();
+        User user = createTestUser();
 
         String token = jwtService.generateToken(user);
         String anotherToken = jwtService.generateToken(user);
