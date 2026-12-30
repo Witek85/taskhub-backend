@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import pl.witold.taskhub.user.User;
 import pl.witold.taskhub.user.UserRepository;
+import io.jsonwebtoken.Claims;
 
 @Service
 public class AuthService {
@@ -34,6 +35,10 @@ public class AuthService {
         String token = jwtService.generateToken(user);
 
         return new AuthResponse(token, toCurrentUserResponse(user));
+    }
+
+    public void logout(Claims claims) {
+        jwtService.revokeToken(claims);
     }
 
     public CurrentUserResponse me(Authentication authentication) {

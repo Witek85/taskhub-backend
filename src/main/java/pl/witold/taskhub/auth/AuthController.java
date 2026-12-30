@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping(
@@ -31,7 +33,18 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout() {
-        // JWT stateless - frontend usuwa token
+    public void logout(HttpServletRequest request) {
+
+        Claims claims = (Claims) request.getAttribute(
+                JwtAuthenticationFilter.VALIDATED_CLAIMS
+        );
+
+        if (claims == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED
+            );
+        }
+
+        authService.logout(claims);
     }
 }

@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: changes/002-task-status.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/003-revoked-tokens.yaml
+      relativeToChangelogFile: true
